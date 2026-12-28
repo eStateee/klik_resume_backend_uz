@@ -116,7 +116,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = 'ru-ru'
-TIME_ZONE = 'Europe/Minsk'
+# Узбекистан: Ташкент (UTC+5). Переопределяется через DJANGO_TIME_ZONE.
+TIME_ZONE = os.environ.get('DJANGO_TIME_ZONE', 'Asia/Tashkent')
 USE_I18N = True
 USE_TZ = True
 

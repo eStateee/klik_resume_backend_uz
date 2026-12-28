@@ -1,4 +1,8 @@
-# Бэкенд Klik Resume
+# Бэкенд Klik Resume — Узбекистан
+
+Клон [klik_resume_backend](https://github.com/eStateee/klik_resume_backend) для платформы klik-platform.uz.
+Отличия от исходного: часовой пояс `Asia/Tashkent` (переменная `DJANGO_TIME_ZONE`).
+Изменения из исходного репозитория подтягиваются так: `git fetch upstream && git merge upstream/master`.
 
 ### Авторизация через PowerShell
 ```powershell
