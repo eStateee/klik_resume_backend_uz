@@ -1,7 +1,10 @@
 # Бэкенд Klik Resume — Узбекистан
 
 Клон [klik_resume_backend](https://github.com/eStateee/klik_resume_backend) для платформы klik-platform.uz.
-Отличия от исходного: часовой пояс `Asia/Tashkent` (переменная `DJANGO_TIME_ZONE`).
+Отличия от исходного:
+- часовой пояс `Asia/Tashkent` (переменная `DJANGO_TIME_ZONE`);
+- группы синхронизируются только по филиалам, заведённым в базе (в исходном — по зашитому списку 1–4), поэтому филиал CRM, которого нет в админке, на платформу не попадает.
+
 Изменения из исходного репозитория подтягиваются так: `git fetch upstream && git merge upstream/master`.
 
 ### Авторизация через PowerShell

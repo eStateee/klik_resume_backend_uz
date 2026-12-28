@@ -373,9 +373,14 @@ def get_group_clients_from_crm(group_id: str, branch: str = None) -> Optional[Di
         return None
 
 
-def get_all_groups() -> Optional[Dict[str, Any]]:
+def get_all_groups(branches: list = None) -> Optional[Dict[str, Any]]:
     """
-    Get all groups from external CRM system
+    Get all groups from external CRM system.
+
+    Группы запрашиваются только по филиалам, заведённым в базе (как тьюторы и
+    локации). Филиал, которого в базе нет, в синхронизацию не попадает: иначе
+    его группы привязывались бы к запасному филиалу. Чтобы подключить ещё один
+    филиал CRM, достаточно создать его в админке.
     """
     logger.info("Получение всех групп из CRM")
 
@@ -390,7 +395,11 @@ def get_all_groups() -> Optional[Dict[str, Any]]:
         return None
 
     all_items = []
-    branches = [1, 2, 3, 4]
+    if branches is None:
+        from core.models import Branch
+        branches = list(Branch.objects.order_by("branch_crm_id").values_list("branch_crm_id", flat=True))
+    else:
+        branches = [b.branch_crm_id if hasattr(b, "branch_crm_id") else b for b in branches]
 
     headers = {**BASE_HEADERS, "X-ALFACRM-TOKEN": token}
 

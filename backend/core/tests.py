@@ -246,6 +246,37 @@ class SyncGroupsTestCase(TestCase):
         self.assertIsNone(group3.location)
 
 
+class GetAllGroupsBranchesTestCase(TestCase):
+    """Группы запрашиваются из CRM только по филиалам, заведённым в базе."""
+
+    @override_settings(CRM_API_URL="https://crm.test", CRM_API_KEY="key")
+    @patch("core.crm_integration.make_authenticated_request")
+    @patch("core.crm_integration.login_to_alfa_crm", return_value="token")
+    def test_only_db_branches_are_requested(self, mock_login, mock_request):
+        from core.crm_integration import get_all_groups
+
+        Branch.objects.create(name="KLiK", branch_crm_id=1)
+        mock_request.return_value.json.return_value = {
+            "total": 1,
+            "items": [{"id": 10, "name": "Группа 10", "branch_ids": [1]}],
+        }
+
+        groups = get_all_groups()
+
+        requested_urls = [call.args[0] for call in mock_request.call_args_list]
+        self.assertEqual(requested_urls, ["https://crm.test/v2api/1/group/index"])
+        self.assertEqual([g["id"] for g in groups], [10])
+
+    @override_settings(CRM_API_URL="https://crm.test", CRM_API_KEY="key")
+    @patch("core.crm_integration.make_authenticated_request")
+    @patch("core.crm_integration.login_to_alfa_crm", return_value="token")
+    def test_no_branches_means_no_requests(self, mock_login, mock_request):
+        from core.crm_integration import get_all_groups
+
+        self.assertEqual(get_all_groups(), [])
+        mock_request.assert_not_called()
+
+
 class StudentFieldsTestCase(TestCase):
     """Тесты полей is_review_exist и group_name в StudentSerializer."""
 
